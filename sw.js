@@ -2,7 +2,7 @@
    Store wifi is unreliable, so everything is cached on first visit and
    served from cache afterwards. Bump CACHE when you change content. */
 
-const CACHE = "floorschool-v1";
+const CACHE = "floorschool-v2";
 
 const ASSETS = [
   "./",
@@ -12,8 +12,8 @@ const ASSETS = [
   "./icons/icon-512.png",
   "./icons/icon-180.png",
   "./media/ticket-photo.jpg",
-  "./media/write-the-plu.gif",
-  "./media/store-room-shelf.gif"
+  "./media/write-the-plu.mp4",
+  "./media/store-room-shelf.mp4"
 ];
 
 self.addEventListener("install", e => {

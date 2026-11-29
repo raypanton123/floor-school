@@ -187,7 +187,10 @@
     background:#000; border:1px solid var(--line);
     position:relative; aspect-ratio:16/9;
   }
-  .media img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .media img, .media video{ width:100%; height:100%; object-fit:cover; display:block; }
+  /* portrait clips shot on a phone — letterbox rather than crop the action out */
+  .media.tall{ aspect-ratio:3/4; max-height:70vh; }
+  .media.tall img, .media.tall video{ object-fit:contain; background:#000; }
   .media .ph{
     position:absolute; inset:0; display:flex; flex-direction:column;
     align-items:center; justify-content:center; gap:8px; text-align:center;
@@ -282,8 +285,8 @@
 
 const MEDIA = {
   ticket: "media/ticket-photo.jpg",
-  write:  "media/write-the-plu.gif",
-  shelf:  "media/store-room-shelf.gif"
+  write:  "media/write-the-plu.mp4",
+  shelf:  "media/store-room-shelf.mp4"
 };
 
 /* --- small inline diagrams, same visual language as the printed sheet --- */
@@ -608,7 +611,8 @@ const WEEK1 = {
       title:"Out the back",
       lead:"How you put it away is what makes the next restock fast or slow. It's the same job, done for the next person.",
       media:MEDIA.shelf,
-      mediaCap:"Every code facing the aisle — the whole bay can be read without touching a box.",
+      tall:true,
+      mediaCap:"Labelled carton off the trolley, into its spot on the racking, code turned to face the aisle.",
       svg:SVG_SHELF,
       points:[
         ["Its own area, not the nearest gap.","A box in the wrong bay isn't saving you five seconds, it's costing someone twenty minutes."],
@@ -988,9 +992,12 @@ function renderLesson(){
       </div>` : ""}
 
     ${l.media ? `
-      <div class="media">
-        <img src="${l.media}" alt="${esc(l.title)}"
-             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="media${l.tall?" tall":""}">
+        ${/\.mp4$/i.test(l.media)
+          ? `<video src="${l.media}" autoplay loop muted playsinline
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"></video>`
+          : `<img src="${l.media}" alt="${esc(l.title)}"
+                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`}
         <div class="ph" style="display:none">
           <b>Clip not found</b>
           <span>${esc(l.media)}</span>
