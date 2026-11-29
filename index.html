@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floor School — Grocery Training</title>
+<meta name="theme-color" content="#14171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Floor School">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root{
+    --bg:#14171a;
+    --surface:#1c2024;
+    --surface2:#252b31;
+    --line:#2e353b;
+    --text:#e8eaed;
+    --dim:#8a9299;
+    --sage:#8fae8b;
+    --danger:#e06c62;
+    --amber:#d8a657;
+    --steel:#93a7b5;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; width:100%; max-width:100%; overflow-x:hidden; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  .hidden{ display:none !important; }
+  button{ font-family:inherit; cursor:pointer; white-space:normal; text-align:inherit; }
+  .wrap{ width:100%; max-width:720px; margin:0 auto; }
+  .week-t,.week-s,.lrow-t,.lrow-s,.foot,.lead,.point p,h1.title,.q h3,.opt{ overflow-wrap:anywhere; }
+
+  /* ---------- app bar ---------- */
+  header.bar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:10px;
+    padding:calc(var(--safe-top) + 10px) 14px 10px;
+    background:var(--bg); border-bottom:1px solid var(--line);
+  }
+  header.bar .logo{ font-size:17px; font-weight:800; letter-spacing:-0.01em; flex:1; }
+  header.bar .logo span{ color:var(--sage); }
+  .bar-btn{
+    background:var(--surface2); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:9px 14px; font-size:14px; font-weight:600;
+  }
+  .bar-btn:active{ background:var(--line); }
+
+  main{ padding-bottom: calc(28px + var(--safe-bottom)); }
+  .section{ padding:18px 14px 0; }
+  .section h2{
+    margin:0 0 10px; font-size:12px; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--dim);
+  }
+
+  /* ---------- progress ---------- */
+  .prog-card{
+    margin:16px 14px 0; padding:16px;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  }
+  .prog-top{ display:flex; align-items:baseline; gap:8px; }
+  .prog-pct{ font-size:34px; font-weight:800; letter-spacing:-0.02em; color:var(--sage); line-height:1; }
+  .prog-lab{ font-size:13px; color:var(--dim); flex:1; }
+  .prog-bar{ height:8px; border-radius:99px; background:var(--surface2); margin-top:14px; overflow:hidden; }
+  .prog-fill{ height:100%; background:var(--sage); border-radius:99px; transition:width .35s ease; }
+
+  /* ---------- week cards ---------- */
+  .week{
+    display:flex; align-items:center; gap:13px;
+    width:100%; text-align:left;
+    padding:15px 14px; margin-bottom:9px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    color:var(--text);
+  }
+  .week:active{ background:var(--surface2); }
+  .week-n{
+    flex:none; width:42px; height:42px; border-radius:11px;
+    background:var(--surface2); color:var(--dim);
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; font-weight:800;
+  }
+  .week.live .week-n{ background:rgba(143,174,139,.16); color:var(--sage); }
+  .week-main{ flex:1; min-width:0; }
+  .week-t{ font-size:16px; font-weight:700; }
+  .week-s{ font-size:13px; color:var(--dim); margin-top:3px; }
+  .chip{
+    flex:none; padding:6px 11px; border-radius:9px;
+    font-size:12px; font-weight:800; letter-spacing:.03em;
+    background:var(--surface2); color:var(--dim);
+  }
+  .chip.go{ background:rgba(143,174,139,.16); color:var(--sage); }
+  .chip.done{ background:rgba(143,174,139,.16); color:var(--sage); }
+  .week.locked{ opacity:.55; }
+
+  /* ---------- lesson list ---------- */
+  .lrow{
+    display:flex; align-items:center; gap:13px;
+    width:100%; text-align:left;
+    padding:14px; margin-bottom:8px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    color:var(--text);
+  }
+  .lrow:active{ background:var(--surface2); }
+  .tick{
+    flex:none; width:26px; height:26px; border-radius:50%;
+    border:2px solid var(--line); background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:800; color:var(--bg);
+  }
+  .tick.on{ background:var(--sage); border-color:var(--sage); }
+  .lrow-main{ flex:1; min-width:0; }
+  .lrow-t{ font-size:15.5px; font-weight:700; }
+  .lrow-s{ font-size:13px; color:var(--dim); margin-top:2px; }
+  .arrow{ color:var(--dim); font-size:18px; flex:none; }
+
+  /* ---------- lesson screen ---------- */
+  .lesson-head{ padding:20px 14px 0; }
+  .eyebrow{
+    font-size:12px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--sage); margin-bottom:7px;
+  }
+  .eyebrow.amber{ color:var(--amber); }
+  .eyebrow.steel{ color:var(--steel); }
+  h1.title{ margin:0; font-size:28px; font-weight:800; letter-spacing:-0.02em; line-height:1.15; }
+  .lead{ margin:11px 0 0; font-size:16px; color:var(--dim); line-height:1.5; }
+
+  /* ---------- narration player ---------- */
+  .player{
+    display:flex; align-items:center; gap:13px;
+    margin:16px 14px 0; padding:12px 14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  }
+  .player .play{
+    flex:none; width:46px; height:46px; border-radius:50%;
+    background:var(--sage); color:#12161a; border:none;
+    font-size:17px; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .player .play:active{ opacity:.75; }
+  .player.on .play{ background:var(--amber); }
+  .pl-main{ flex:1; min-width:0; }
+  .pl-t{ font-size:14.5px; font-weight:700; }
+  .pl-s{ font-size:12px; color:var(--dim); margin-top:3px; }
+  .pl-bar{ height:5px; border-radius:99px; background:var(--surface2); margin-top:8px; overflow:hidden; }
+  .pl-fill{ height:100%; width:0%; background:var(--sage); border-radius:99px; transition:width .25s linear; }
+  .player.on .pl-fill{ background:var(--amber); }
+  .pl-x{
+    flex:none; background:var(--surface2); border:1px solid var(--line); color:var(--dim);
+    border-radius:10px; padding:9px 12px; font-size:13px; font-weight:700;
+  }
+  .pl-btns{ display:flex; flex-direction:column; gap:6px; flex:none; }
+
+  .vpanel{
+    margin:9px 14px 0; padding:14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  }
+  .vpanel label{
+    display:block; font-size:12px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--dim); margin-bottom:7px;
+  }
+  .vpanel select{
+    width:100%; padding:13px 12px; font-size:15px; font-family:inherit;
+    background:var(--surface2); color:var(--text);
+    border:1px solid var(--line); border-radius:11px;
+    -webkit-appearance:none; appearance:none;
+  }
+  .vrow{ display:flex; gap:8px; margin-top:10px; }
+  .vrow button{
+    flex:1; padding:11px; font-size:13.5px; font-weight:700;
+    border-radius:10px; background:var(--surface2); border:1px solid var(--line); color:var(--text);
+  }
+  .vhint{
+    margin-top:12px; padding:11px 12px;
+    background:rgba(143,174,139,.10); border:1px solid rgba(143,174,139,.3);
+    border-radius:10px; font-size:13px; line-height:1.55; color:var(--text);
+  }
+  .vhint b{ color:var(--sage); }
+
+  .media{
+    margin:16px 14px 0; border-radius:14px; overflow:hidden;
+    background:#000; border:1px solid var(--line);
+    position:relative; aspect-ratio:16/9;
+  }
+  .media img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .media .ph{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px; text-align:center;
+    background:var(--surface); padding:20px;
+  }
+  .media .ph b{ font-size:14px; }
+  .media .ph span{ font-size:12.5px; color:var(--dim); font-family:ui-monospace,Menlo,monospace; }
+  .cap{ padding:9px 16px 0; font-size:12.5px; color:var(--dim); }
+
+  .svgbox{
+    margin:16px 14px 0; padding:14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  }
+  .svgbox svg{ width:100%; height:auto; display:block; }
+
+  .points{ padding:6px 14px 0; }
+  .point{
+    display:flex; gap:12px; padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .point:last-child{ border-bottom:0; }
+  .point .n{
+    flex:none; width:24px; height:24px; border-radius:7px;
+    background:var(--surface2); color:var(--sage);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:800;
+  }
+  .point .bd{ flex:1; }
+  .point b{ display:block; font-size:16px; font-weight:700; margin-bottom:3px; }
+  .point p{ margin:0; font-size:14.5px; color:var(--dim); line-height:1.5; }
+
+  .callout{
+    margin:16px 14px 0; padding:14px 15px;
+    background:rgba(216,166,87,.10); border:1px solid rgba(216,166,87,.35);
+    border-radius:12px;
+  }
+  .callout b{ color:var(--amber); font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
+  .callout p{ margin:6px 0 0; font-size:14.5px; line-height:1.5; color:var(--text); }
+
+  /* ---------- buttons ---------- */
+  .actions{ padding:22px 14px 0; }
+  .btn{
+    display:block; width:100%;
+    padding:17px; font-size:17px; font-weight:700;
+    border:none; border-radius:14px;
+    background:var(--surface2); color:var(--text);
+  }
+  .btn:active{ opacity:.75; }
+  .btn-primary{ background:var(--sage); color:#12161a; }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn + .btn{ margin-top:10px; }
+
+  /* ---------- quiz ---------- */
+  .q{ padding:18px 14px 0; }
+  .q h3{ margin:0 0 12px; font-size:19px; font-weight:800; line-height:1.3; }
+  .opt{
+    display:block; width:100%; text-align:left;
+    padding:15px; margin-bottom:9px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    color:var(--text); font-size:15.5px; font-weight:600;
+  }
+  .opt:active{ background:var(--surface2); }
+  .opt.right{ border-color:var(--sage); background:rgba(143,174,139,.12); color:var(--sage); }
+  .opt.wrong{ border-color:var(--danger); background:rgba(224,108,98,.10); color:var(--danger); }
+  .qfeed{ padding:4px 14px 0; font-size:14.5px; color:var(--dim); line-height:1.5; min-height:46px; }
+  .qcount{ padding:0 14px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+
+  /* ---------- done ---------- */
+  .done-wrap{ padding:40px 20px; text-align:center; }
+  .done-ico{ font-size:54px; }
+  .done-wrap h2{ margin:14px 0 0; font-size:26px; font-weight:800; letter-spacing:-0.02em; }
+  .done-wrap p{ margin:10px auto 0; font-size:15px; color:var(--dim); line-height:1.55; max-width:40ch; }
+  .score{ font-size:46px; font-weight:800; color:var(--sage); letter-spacing:-0.02em; margin-top:18px; }
+
+  footer.foot{ padding:28px 14px 0; font-size:12px; color:#5d666d; text-align:center; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <button class="bar-btn hidden" id="backBtn">‹ Back</button>
+  <div class="logo">Floor<span>School</span></div>
+  <button class="bar-btn" id="resetBtn">Reset</button>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+/* ============================================================
+   CONTENT
+   ============================================================ */
+
+const MEDIA = {
+  ticket: "media/ticket-photo.jpg",
+  write:  "media/write-the-plu.gif",
+  shelf:  "media/store-room-shelf.gif"
+};
+
+/* --- small inline diagrams, same visual language as the printed sheet --- */
+
+const SVG_STAGES = `
+<svg viewBox="0 0 620 360" font-family="-apple-system, system-ui, sans-serif">
+  ${[
+    ["1","Pallet arrives","Mixed sections, stacked.","#8a9299"],
+    ["2","Split it","Every box on its trolley.","#8a9299"],
+    ["3","Wheel it out","One trolley, one section.","#8fae8b"],
+    ["4","Fill the shelf","What fits goes out.","#8fae8b"],
+    ["5","PLU the rest","Write the code on it.","#d8a657"],
+    ["6","Put it away","Own area, code out.","#d8a657"]
+  ].map((s,i)=>{
+    const x = 10 + (i%2)*310, y = 10 + Math.floor(i/2)*116;
+    return `<g>
+      <rect x="${x}" y="${y}" width="296" height="104" rx="13" fill="#1c2024" stroke="#2e353b"/>
+      <text x="${x+20}" y="${y+44}" font-size="30" font-weight="800" fill="${s[3]}" opacity=".75">${s[0]}</text>
+      <text x="${x+62}" y="${y+40}" font-size="18" font-weight="700" fill="#e8eaed">${s[1]}</text>
+      <text x="${x+62}" y="${y+68}" font-size="15" fill="#8a9299">${s[2]}</text>
+    </g>`;
+  }).join("")}
+</svg>`;
+
+const SVG_TROLLEYS = `
+<svg viewBox="0 0 620 250" font-family="-apple-system, system-ui, sans-serif">
+  <!-- green trolley -->
+  <g transform="translate(16,8)">
+    <rect x="18" y="6" width="134" height="8" rx="4" fill="#8fae8b"/>
+    <rect x="25" y="6" width="7" height="134" fill="#8fae8b"/>
+    <rect x="138" y="6" width="7" height="134" fill="#8fae8b"/>
+    ${[24,66,108].map(dy=>`
+      <rect x="31" y="${dy+2}" width="36" height="30" rx="3" fill="#2b3137" stroke="#3c444c"/>
+      <rect x="71" y="${dy+2}" width="36" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+      <rect x="23" y="${dy+32}" width="124" height="7" rx="2" fill="#8fae8b"/>`).join("")}
+    <circle cx="36" cy="146" r="8" fill="#6d8b6a"/><circle cx="134" cy="146" r="8" fill="#6d8b6a"/>
+    <text x="85" y="186" font-size="16" font-weight="800" fill="#e8eaed" text-anchor="middle">GREEN</text>
+    <rect x="23" y="198" width="124" height="24" rx="8" fill="#26332a"/>
+    <text x="85" y="215" font-size="13" font-weight="800" fill="#8fae8b" text-anchor="middle">COOKING</text>
+  </g>
+  <!-- flat top -->
+  <g transform="translate(226,8)">
+    <rect x="8" y="34" width="36" height="8" rx="4" fill="#93a7b5"/>
+    <rect x="22" y="40" width="8" height="98" fill="#93a7b5"/>
+    <rect x="66" y="74" width="36" height="30" rx="3" fill="#2b3137" stroke="#3c444c"/>
+    <rect x="106" y="74" width="36" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+    <rect x="46" y="106" width="36" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+    <rect x="86" y="106" width="36" height="30" rx="3" fill="#2b3137" stroke="#3c444c"/>
+    <rect x="126" y="106" width="30" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+    <rect x="20" y="136" width="140" height="10" rx="3" fill="#93a7b5"/>
+    <circle cx="36" cy="154" r="8" fill="#6f8292"/><circle cx="146" cy="154" r="8" fill="#6f8292"/>
+    <text x="88" y="186" font-size="16" font-weight="800" fill="#e8eaed" text-anchor="middle">FLAT TOP</text>
+    <rect x="8" y="198" width="162" height="24" rx="8" fill="#27313a"/>
+    <text x="89" y="215" font-size="12.5" font-weight="800" fill="#93a7b5" text-anchor="middle">DRINKS + BREAKFAST</text>
+  </g>
+  <!-- cage -->
+  <g transform="translate(436,8)">
+    <rect x="46" y="74" width="36" height="30" rx="3" fill="#2b3137" stroke="#3c444c"/>
+    <rect x="86" y="74" width="36" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+    <rect x="30" y="106" width="36" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+    <rect x="70" y="106" width="36" height="30" rx="3" fill="#2b3137" stroke="#3c444c"/>
+    <rect x="110" y="106" width="36" height="30" rx="3" fill="#323940" stroke="#3c444c"/>
+    <g stroke="#d8a657" stroke-width="1" opacity=".4">
+      ${[36,56,76,96,116,136].map(x=>`<line x1="${x}" y1="30" x2="${x}" y2="136"/>`).join("")}
+      ${[48,68,88,108,128].map(y=>`<line x1="20" y1="${y}" x2="156" y2="${y}"/>`).join("")}
+    </g>
+    <rect x="20" y="30" width="136" height="106" fill="none" stroke="#d8a657" stroke-width="2.2"/>
+    <rect x="16" y="22" width="144" height="8" rx="4" fill="#d8a657"/>
+    <rect x="16" y="136" width="144" height="10" rx="3" fill="#d8a657"/>
+    <circle cx="32" cy="154" r="8" fill="#ab8445"/><circle cx="144" cy="154" r="8" fill="#ab8445"/>
+    <text x="88" y="186" font-size="16" font-weight="800" fill="#e8eaed" text-anchor="middle">CAGE</text>
+    <rect x="34" y="198" width="108" height="24" rx="8" fill="#38301f"/>
+    <text x="88" y="215" font-size="13" font-weight="800" fill="#d8a657" text-anchor="middle">ANTIPASTO</text>
+  </g>
+</svg>`;
+
+const SVG_TRACTOR = `
+<svg viewBox="0 0 620 210" font-family="-apple-system, system-ui, sans-serif">
+  <rect x="24" y="24" width="214" height="110" rx="11" fill="#e8eaed" stroke="#3c444c"/>
+  <rect x="38" y="38" width="186" height="82" rx="9" fill="#26332a" stroke="#8fae8b" stroke-width="2"/>
+  <g transform="translate(96,52)">
+    <rect x="22" y="6" width="42" height="18" rx="3" fill="#8fae8b"/>
+    <rect x="18" y="22" width="58" height="16" rx="3" fill="#8fae8b"/>
+    <rect x="13" y="13" width="6" height="25" fill="#8fae8b"/>
+    <circle cx="67" cy="46" r="13" fill="none" stroke="#8fae8b" stroke-width="4.5"/>
+    <circle cx="29" cy="50" r="9" fill="none" stroke="#8fae8b" stroke-width="4.5"/>
+  </g>
+  <text x="131" y="162" font-size="15" font-weight="700" fill="#8fae8b" text-anchor="middle">None out the back</text>
+
+  <line x1="262" y1="79" x2="330" y2="79" stroke="#8fae8b" stroke-width="3"/>
+  <path d="M330,72 L344,79 L330,86 Z" fill="#8fae8b"/>
+  <text x="300" y="64" font-size="14" font-weight="700" fill="#8fae8b" text-anchor="middle">it fits</text>
+
+  <rect x="366" y="24" width="214" height="110" rx="11" fill="#e8eaed" stroke="#8fae8b" stroke-width="2"/>
+  <text x="388" y="56" font-size="15" font-weight="800" fill="#14171a">PASTA SAUCE</text>
+  <text x="388" y="77" font-size="13" fill="#5d666d">Capriccio Passata 700g</text>
+  <text x="388" y="118" font-size="30" font-weight="800" fill="#14171a">$4.50</text>
+  <text x="473" y="162" font-size="15" font-weight="700" fill="#8a9299" text-anchor="middle">Product ticket showing</text>
+</svg>`;
+
+const SVG_TICKET = `
+<svg viewBox="0 0 620 250" font-family="-apple-system, system-ui, sans-serif">
+  <rect x="14" y="14" width="592" height="180" rx="10" fill="#e8eaed" stroke="#3c444c"/>
+  <text x="38" y="52" font-size="17" font-weight="800" fill="#14171a" letter-spacing="0.5">TOSTITOS</text>
+  <text x="38" y="80" font-size="18" font-weight="800" fill="#14171a">RESTAURANT STYLE MILD MEXICAN SALSA 165G</text>
+
+  <rect x="30" y="94" width="78" height="38" rx="8" fill="#d8a657" opacity="0.25"/>
+  <rect x="30" y="94" width="78" height="38" rx="8" fill="none" stroke="#b8882f" stroke-width="2"/>
+  <text x="40" y="122" font-size="27" font-weight="800" fill="#14171a">(12)</text>
+
+  <text x="556" y="118" font-size="50" font-weight="800" fill="#14171a" text-anchor="end" letter-spacing="-1">$5.20</text>
+  <text x="564" y="118" font-size="15" font-weight="700" fill="#14171a">ea</text>
+  <text x="580" y="158" font-size="19" font-weight="700" fill="#14171a" text-anchor="end">$3.15 / 100g</text>
+
+  <g fill="#14171a">
+    ${[0,5,9,16,20,27,33,37,44,50,54,61,67,71,78,84,88,95,101,105,112,118,122,129,135,139,146].map((o,i)=>
+      `<rect x="${38+o}" y="150" width="${i%3===0?3:2}" height="34"/>`).join("")}
+  </g>
+  <text x="200" y="166" font-size="11" font-weight="700" fill="#14171a">ends: 07/01/25</text>
+  <text x="200" y="182" font-size="11" font-weight="700" fill="#14171a">963512</text>
+
+  <path d="M69,132 V218 H112" fill="none" stroke="#d8a657" stroke-width="2.5"/>
+  <circle cx="69" cy="132" r="4" fill="#d8a657"/>
+  <text x="124" y="224" font-size="16" font-weight="800" fill="#d8a657">12 units in the carton</text>
+</svg>`;
+
+const SVG_FIT = `
+<svg viewBox="0 0 620 185" font-family="-apple-system, system-ui, sans-serif">
+  <rect x="14" y="16" width="170" height="124" rx="12" fill="#1c2024" stroke="#2e353b"/>
+  <text x="99" y="44" font-size="12" font-weight="700" fill="#8a9299" text-anchor="middle" letter-spacing="1.2">SHELF FITS</text>
+  <rect x="45" y="56" width="29" height="46" rx="3" fill="#2b3137" stroke="#3c444c"/>
+  <rect x="85" y="56" width="29" height="46" rx="3" fill="#2b3137" stroke="#3c444c"/>
+  <rect x="125" y="56" width="29" height="46" rx="3" fill="#2b3137" stroke="#3c444c"/>
+  <rect x="34" y="102" width="131" height="5" fill="#3c444c"/>
+  <text x="99" y="130" font-size="19" font-weight="800" fill="#8fae8b" text-anchor="middle">3</text>
+
+  <text x="209" y="86" font-size="15" font-weight="800" fill="#8a9299" text-anchor="middle">but</text>
+
+  <rect x="226" y="16" width="160" height="124" rx="12" fill="#1c2024" stroke="#2e353b"/>
+  <text x="306" y="44" font-size="12" font-weight="700" fill="#8a9299" text-anchor="middle" letter-spacing="1.2">CARTON HOLDS</text>
+  <rect x="262" y="56" width="88" height="54" rx="4" fill="#2b3137" stroke="#3c444c" stroke-width="1.6"/>
+  <text x="306" y="94" font-size="28" font-weight="800" fill="#d8a657" text-anchor="middle">12</text>
+  <text x="306" y="130" font-size="12" fill="#8a9299" text-anchor="middle">the (12) on the ticket</text>
+
+  <text x="399" y="88" font-size="22" font-weight="800" fill="#8a9299" text-anchor="middle">=</text>
+
+  <rect x="414" y="16" width="192" height="124" rx="12" fill="#2a1e1e" stroke="#e06c62" stroke-width="1.6"/>
+  <text x="510" y="44" font-size="12" font-weight="700" fill="#e06c62" text-anchor="middle" letter-spacing="1.2">NOWHERE TO GO</text>
+  <text x="510" y="100" font-size="44" font-weight="800" fill="#e06c62" text-anchor="middle" letter-spacing="-1">9</text>
+  <text x="510" y="126" font-size="13" font-weight="700" fill="#e06c62" text-anchor="middle">left over = overflow</text>
+
+  <text x="14" y="172" font-size="15" font-weight="700" fill="#8fae8b">So don't open it. It goes back out the back sealed, and comes out next time.</text>
+</svg>`;
+
+const SVG_SHELF = `
+<svg viewBox="0 0 620 290" font-family="-apple-system, system-ui, sans-serif">
+  <g>
+    ${[0,1,2].map(lvl=>{
+      const y = 16 + lvl*88;
+      const heavy = lvl===2;
+      const fill = heavy ? "#353d45" : "#2b3137";
+      const stroke = heavy ? "#49535c" : "#3c444c";
+      return [0,1,2,3].map(i=>{
+        const x = 26 + i*86;
+        return `<rect x="${x}" y="${y}" width="80" height="66" rx="5" fill="${i===3&&lvl!==1?'#323940':fill}" stroke="${stroke}" stroke-width="1.6"/>
+                <rect x="${x+20}" y="${y+22}" width="40" height="22" rx="5" fill="#d8a657"/>`;
+      }).join("") + `<rect x="18" y="${y+66}" width="356" height="6" fill="#3c444c"/>`;
+    }).join("")}
+    <rect x="18" y="16" width="8" height="256" fill="#3c444c"/>
+    <rect x="366" y="16" width="8" height="256" fill="#3c444c"/>
+  </g>
+  <text x="396" y="52" font-size="15" font-weight="700" fill="#e8eaed">PASTA</text>
+  <text x="396" y="72" font-size="13" fill="#8a9299">light — up high</text>
+  <text x="396" y="140" font-size="15" font-weight="700" fill="#e8eaed">PASTA</text>
+  <text x="396" y="160" font-size="13" fill="#8a9299">same lines side by side</text>
+  <text x="396" y="228" font-size="15" font-weight="700" fill="#e8eaed">PASTA SAUCE</text>
+  <text x="396" y="248" font-size="13" fill="#8a9299">heavy — down low</text>
+</svg>`;
+
+/* ============================================================
+   NARRATION — written to be heard, not read.
+   If media/narration/<id>.mp3 exists it plays that instead.
+   ============================================================ */
+
+const NARRATION = {
+l1:`Here's the whole job in one go.
+A pallet turns up at the dock. It's mixed — every section's stock stacked together — and it has to be cleared, because the dock needs the space and the truck needs to leave.
+So everything comes off it and onto trolleys. One trolley per section.
+You wheel your trolley out to your section, and you fill the shelf with whatever fits. Notice that word: fits. The shelf decides what goes out, not the trolley.
+Whatever doesn't fit gets a code written on it, and goes back out the back into its own spot, with that code facing outwards so the next person can read it.
+That's the job. Pallet, split, wheel, fill, label, put away. Everything else you learn is a detail inside one of those six steps.`,
+
+l2:`The trolley is the sorting system. Get this right as the box comes off the pallet, and the rest of your day is easy.
+There are three.
+The green trolley is Cooking. Pasta, passata and pasta sauces, oils, sauces and condiments, rice, flour, tinned veg, curry bases, chutneys. Cooking is by far the biggest section, so expect to fill several greens in a run.
+The flat top is Drinks and Breakfast. Juice, water, kombucha, iced tea. Then cereal, nut butters and spreads, coffee, tea, honey, supplements. Drinks are heavy, so keep them low and flat.
+The cage is Antipasto. Olives, crackers, tinned fish, pastes, hummus, preserved veg. Lots of small glass jars, and the cage is what stops them going over the side.
+Anything that isn't one of those three — nuts and dried fruit off the island, non-food, the snacks upstairs — ask someone. Don't guess, and don't leave it sitting on the floor.`,
+
+l3:`Before you open anything, there are two questions. What is in this carton, and how many are in it.
+Start with the carton itself. The printed name is on there somewhere, so turn the box if you have to. That's always quicker than opening it.
+Sometimes the carton genuinely doesn't tell you, and you do have to open it. That's fine. Just treat it as the last resort rather than the first move.
+Now the second question, and this is the part most people walk past for months.
+On every shelf ticket, underneath the product description, there's a number in brackets. On this one, it's twelve. That's the case quantity — how many units are in one carton.
+Use it. If there's room for three on the shelf, and the carton holds twelve, then nine of them have nowhere to go.
+So don't open it. An opened carton with nine left over isn't a carton any more, and it isn't shelf stock either. It's just loose product in the way, and somebody has to deal with it.
+Leave it sealed, send it back out the back whole, and it comes out next time.`,
+
+l4:`Some shelf tickets have a tractor sticker on them.
+The tractor means one thing. There is none of that product out the back.
+It's a signal to everyone on the floor, so nobody walks out to the store room looking for something that isn't there.
+Which means when you fill that shelf, the signal is now out of date — and it's your job to take the tractor off.
+There's a second reason too. Underneath the tractor is the product's own ticket. The name, the price, the price per hundred grams. The customer needs to see that, and a tractor left sitting on top of it is covering the one thing the shelf is there to tell people.
+So: shelf filled, product fits, tractor comes off.`,
+
+l5:`When a carton isn't going out, it gets a code written on it before it goes anywhere.
+Do it right there on the floor, straight away, while you're holding the box and standing under the ticket. That's the only moment you're genuinely certain what it is. Ten boxes later you're working from memory, and memory is how boxes end up in the wrong place.
+Code on top, date underneath, on the yellow sticker, on the end of the box.
+Write it big enough to read at arm's length. A three that looks like an eight costs a lot more than the two seconds you saved.
+And never put the sticker over the printed product name, because that's the only other identification the carton has.
+One last thing. If you've already opened the box and put some of it out, that's a different situation. A part-used box goes in the drawer underneath the shelf — not back out the back.`,
+
+l6:`How you put stock away is what makes the next restock fast or slow. So this is really the same job, done for the next person — who is often you, on your next shift.
+Three rules.
+First, it goes in its own area, not the nearest gap. A box in the wrong spot doesn't save you five seconds, it costs somebody twenty minutes.
+Second, heavy on the bottom, light up top. Sauce cartons down low, pasta and the lighter lines on the shelves above. And keep the same product together — build it up and behind, rather than spreading it along the shelf.
+Third, and this is the one that matters most. The code faces out. Every single one. You should be able to stand in the aisle and read the whole bay without touching a box.
+A carton turned the wrong way is invisible. It gets ordered again, and then found six months later as a write-off.`
+};
+
+/* ---------- Week One lessons ---------- */
+
+const WEEK1 = {
+  id:"w1",
+  title:"Week One — The Basics of the Floor",
+  sub:"Pallet to shelf, and what happens to the rest",
+  lessons:[
+    {
+      id:"l1", tone:"sage",
+      nav:"The job, start to finish",
+      navSub:"The six stages, in order",
+      eyebrow:"The shape of the day",
+      title:"The job, start to finish",
+      lead:"Six stages. Stock only moves one way through them.",
+      svg:SVG_STAGES,
+      points:[
+        ["Clearing the pallet is urgent.","Dock space and truck turnaround — it can't sit there. Everything comes off it."],
+        ["Every box goes onto a trolley.","There is a trolley for each section. Nothing gets left loose on the floor."],
+        ["The shelf decides what goes out.","Whatever fits, goes out. Whatever doesn't gets a code written on it and goes out the back."]
+      ]
+    },
+    {
+      id:"l2", tone:"sage",
+      nav:"Know your trolleys",
+      navSub:"Green, flat top, cage",
+      eyebrow:"The split",
+      title:"Know your trolleys",
+      lead:"The trolley is the sorting system. Get this right as the box comes off the pallet and the rest of the day is easy.",
+      svg:SVG_TROLLEYS,
+      points:[
+        ["Green trolley → Cooking.","Pasta, passata and pasta sauce, oils, sauces and condiments, rice, flours, tinned veg, curry bases, chutneys. The biggest section — expect several."],
+        ["Flat top → Drinks and Breakfast.","Juice, water, kombucha, iced tea. Cereal, nut butters and spreads, coffee, tea, honey, supplements."],
+        ["Cage → Antipasto.","Olives, crackers, tinned fish, pastes, hummus, preserved veg. Lots of small jars — the cage stops them going over."],
+        ["Anything else, ask.","Nuts and dried fruit off the island, non-food, upstairs snacks. Don't guess and don't park it on the floor."]
+      ]
+    },
+    {
+      id:"l3", tone:"sage",
+      nav:"Read the box and the ticket",
+      navSub:"The number in brackets",
+      eyebrow:"Before you open anything",
+      title:"Read the box, and read the ticket",
+      lead:"Two things decide what happens to a carton: what's inside it, and how many are inside it. You can get both without opening anything.",
+      media:MEDIA.ticket,
+      mediaCap:"A real ticket. Brand, description, then (12) underneath — twelve units in a carton.",
+      svg:SVG_TICKET,
+      svg2:SVG_FIT,
+      points:[
+        ["Read the carton first.","The printed name is on there somewhere. Turn the box if you have to — that's quicker than opening it."],
+        ["Open it only if you have to.","Sometimes the carton genuinely doesn't tell you, and opening it is the only way. But it's the last resort, not the first move."],
+        ["The number in brackets is the case quantity.","(12) on the ticket means twelve units in that carton. It's on every ticket, and most people walk past it for months."],
+        ["Do the maths before you open it.","Room for three on the shelf and twelve in the box means nine with nowhere to go."],
+        ["Nine left over is overflow.","Not a full carton any more, and not shelf stock either — just loose product in the way. Leave it sealed, send it back whole, and it comes out next time."]
+      ]
+    },
+    {
+      id:"l4", tone:"sage",
+      nav:"The tractor ticket",
+      navSub:"What it means and when to pull it",
+      eyebrow:"On the floor",
+      title:"The tractor ticket",
+      lead:"A tractor sticker on a shelf ticket means there is none of that product out the back.",
+      svg:SVG_TRACTOR,
+      points:[
+        ["Tractor on the ticket = nothing in the store room.","It's a signal to the floor, so nobody walks out the back to check for something that isn't there."],
+        ["If the product fits, pull the tractor off.","Once you've filled the shelf, the signal is out of date. Take it off."],
+        ["The product's own ticket has to be visible.","Underneath the tractor is the name and the price. The customer needs to see it, so it can't stay covered."]
+      ]
+    },
+    {
+      id:"l5", tone:"amber",
+      nav:"The box that doesn't fit",
+      navSub:"Writing the PLU",
+      eyebrow:"The code",
+      title:"The box that doesn't fit",
+      lead:"If it won't go out, it gets a code written on it before it goes anywhere. This is the five-second job that saves the next person twenty minutes.",
+      media:MEDIA.write,
+      mediaCap:"PLU on top, date underneath, written on the end of the carton while it's still on the trolley.",
+      points:[
+        ["Write it on the floor, straight away.","You're holding the box and standing under the ticket — that's the only moment you're certain. Ten boxes later you're guessing."],
+        ["Code on top, date underneath.","Both go on the yellow sticker, on the end of the box."],
+        ["Big enough to read at arm's length.","A 3 that reads as an 8 costs more than the two seconds it saved."],
+        ["Never over the printed product name.","That's the only other identification the carton has. Don't cover it."],
+        ["Part-used box is different.","If you've opened it and taken some out, the rest goes in the drawer under the shelf — not back out the back."]
+      ]
+    },
+    {
+      id:"l6", tone:"amber",
+      nav:"Out the back",
+      navSub:"Stacking the store room shelf",
+      eyebrow:"Put it away",
+      title:"Out the back",
+      lead:"How you put it away is what makes the next restock fast or slow. It's the same job, done for the next person.",
+      media:MEDIA.shelf,
+      mediaCap:"Every code facing the aisle — the whole bay can be read without touching a box.",
+      svg:SVG_SHELF,
+      points:[
+        ["Its own area, not the nearest gap.","A box in the wrong bay isn't saving you five seconds, it's costing someone twenty minutes."],
+        ["Heavy on the bottom, light up top.","Sauce cartons down low. Pasta and lighter lines on the shelves above."],
+        ["Keep the same product together.","Build it up and behind, not spread along the shelf."],
+        ["Code facing out, every time.","The next person should be able to read the whole bay from where they're standing. A box turned the wrong way is invisible."]
+      ]
+    }
+  ],
+  quiz:[
+    {
+      q:"A carton of Barilla penne comes off the pallet. Which trolley?",
+      a:["Green trolley","Flat top","Cage"],
+      correct:0,
+      why:"Pasta is Cooking, and Cooking rides the green trolley."
+    },
+    {
+      q:"You've filled the shelf with passata and there's a tractor sticker on the ticket. What now?",
+      a:["Leave it — it's not yours to touch","Take the tractor off so the product ticket shows","Write the PLU on the ticket"],
+      correct:1,
+      why:"The tractor means none out the back. Once the shelf is filled, the signal is out of date and the product's own ticket needs to be visible."
+    },
+    {
+      q:"A full carton won't fit on the shelf. What happens before it goes out the back?",
+      a:["Nothing — just shelve it in its area","Open it so the next person can see what it is","Write the PLU and date on the end of it"],
+      correct:2,
+      why:"No code, no going out the back. Written on the floor, straight away, on the end of the carton."
+    },
+    {
+      q:"Where does a heavy carton of pasta sauce go on the store room shelf?",
+      a:["Top shelf, out of the way","Bottom shelf","Wherever there's a gap"],
+      correct:1,
+      why:"Heavy on the bottom, light up top. And it goes in its own area, not the nearest gap."
+    },
+    {
+      q:"You've opened a box of pasta and used half of it on the shelf. The rest?",
+      a:["Drawer underneath the shelf","Back out the back with a PLU","Leave it on the trolley"],
+      correct:0,
+      why:"Part-used boxes go in the drawer under the shelf. Only untouched cartons go back out the back."
+    },
+    {
+      q:"The ticket says (12). There's room for 3 on the shelf. What do you do?",
+      a:["Open it, put 3 out, find somewhere for the other 9","Leave it sealed and send it back out the back","Open it and squeeze all 12 on somehow"],
+      correct:1,
+      why:"Nine left over is overflow — not a carton any more and not shelf stock. Leave it sealed and it comes out next time."
+    },
+    {
+      q:"What does the number in brackets on a shelf ticket tell you?",
+      a:["How many are left in the store room","How many units are in one carton","How many the store sells in a week"],
+      correct:1,
+      why:"It's the case quantity. (12) means twelve units per carton — that's the number you do your maths with."
+    }
+  ]
+};
+
+const WEEKS = [
+  WEEK1,
+  { id:"w2", title:"Week Two", sub:"Coming soon", locked:true },
+  { id:"w3", title:"Week Three", sub:"Coming soon", locked:true },
+  { id:"w4", title:"Week Four", sub:"Coming soon", locked:true }
+];
+
+/* ============================================================
+   NARRATOR — recorded audio if present, else device voice
+   ============================================================ */
+
+const Narrator = {
+  mode:null, audio:null, chunks:[], idx:0, state:"idle", lessonId:null, ui:null,
+
+  voices:[],
+
+  // macOS/iOS ship a pile of joke voices. Never auto-pick these.
+  NOVELTY: /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|junior|organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|kathy|deranged|hysterical|pipe organ|princess|bruce|agnes|victoria)\b/i,
+
+  list(){
+    const v = (speechSynthesis.getVoices && speechSynthesis.getVoices()) || [];
+    if(v.length) this.voices = v;
+    return this.voices.filter(x=>/^en/i.test(x.lang) && !this.NOVELTY.test(x.name));
+  },
+
+  score(v){
+    let s = 0;
+    const n = v.name;
+    if(/premium|neural/i.test(n))  s += 120;   // iOS 16+ neural — the good ones
+    if(/enhanced/i.test(n))        s += 70;
+    if(/siri/i.test(n))            s += 90;
+    if(/google/i.test(n))          s += 55;    // Chrome's network voices beat Apple compact
+    if(!v.localService)            s += 20;
+    if(/en[-_]AU/i.test(v.lang))   s += 30;
+    else if(/en[-_]GB/i.test(v.lang)) s += 18;
+    else if(/en[-_]US/i.test(v.lang)) s += 10;
+    if(/^(karen|lee|matilda|catherine|daniel|serena|samantha|moira|tessa|arthur|martha)\b/i.test(n)) s += 8;
+    return s;
+  },
+
+  pickVoice(){
+    const saved = localStorage.getItem("floorschool.voice");
+    const all = this.list();
+    if(!all.length) return null;
+    if(saved){
+      const hit = all.find(v=>v.name === saved);
+      if(hit) return hit;
+    }
+    return all.slice().sort((a,b)=>this.score(b)-this.score(a))[0];
+  },
+
+  setVoice(name){
+    if(name) localStorage.setItem("floorschool.voice", name);
+    else localStorage.removeItem("floorschool.voice");
+  },
+
+  sample(name){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const v = this.list().find(x=>x.name===name);
+    const u = new SpeechSynthesisUtterance("Room for three on the shelf, and twelve in the carton. Leave it sealed.");
+    if(v) u.voice = v;
+    u.rate = 0.94;
+    speechSynthesis.speak(u);
+  },
+
+  bind(ui){ this.ui = ui; },
+
+  paint(){
+    if(!this.ui) return;
+    const {root,btn,sub,fill} = this.ui;
+    const pct = this.chunks.length ? Math.round(this.idx/this.chunks.length*100) : 0;
+    if(this.mode==="audio" && this.audio && this.audio.duration){
+      fill.style.width = Math.round(this.audio.currentTime/this.audio.duration*100)+"%";
+    } else {
+      fill.style.width = pct+"%";
+    }
+    const on = this.state==="playing";
+    root.classList.toggle("on", on);
+    btn.textContent = on ? "❚❚" : "▶";
+    sub.textContent =
+      this.state==="playing" ? (this.mode==="audio" ? "Playing" : "Playing · line "+Math.min(this.idx+1,this.chunks.length)+" of "+this.chunks.length) :
+      this.state==="paused"  ? "Paused" :
+      this.mode==="audio"    ? "Recorded narration" : "Read aloud on this device";
+  },
+
+  stop(){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    if(this.audio){ this.audio.pause(); this.audio.currentTime = 0; }
+    this.state="idle"; this.idx=0; this.paint();
+  },
+
+  toggle(lessonId){
+    if(this.lessonId !== lessonId){ this.stop(); this.lessonId = lessonId; this.mode=null; this.audio=null; }
+    if(this.state==="playing")  return this.pause();
+    if(this.state==="paused")   return this.resume();
+    this.start(lessonId);
+  },
+
+  pause(){
+    if(this.mode==="audio"){ this.audio.pause(); }
+    else { try{ speechSynthesis.pause(); }catch(e){} }
+    this.state="paused"; this.paint();
+  },
+
+  resume(){
+    if(this.mode==="audio"){ this.audio.play().catch(()=>{}); }
+    else {
+      // Safari's resume() is unreliable — restart from the current line instead.
+      try{ speechSynthesis.resume(); }catch(e){}
+      if(!speechSynthesis.speaking){ this.state="playing"; return this.speakFrom(this.idx); }
+    }
+    this.state="playing"; this.paint();
+  },
+
+  start(lessonId){
+    const src = "media/narration/"+lessonId+".mp3";
+    const a = new Audio();
+    let settled = false;
+    a.addEventListener("canplaythrough", ()=>{
+      if(settled) return; settled = true;
+      this.mode="audio"; this.audio=a; this.state="playing";
+      a.ontimeupdate = ()=>this.paint();
+      a.onended = ()=>{ this.state="idle"; this.idx=0; this.paint(); };
+      a.play().catch(()=>this.speakStart(lessonId));
+      this.paint();
+    });
+    a.addEventListener("error", ()=>{
+      if(settled) return; settled = true;
+      this.speakStart(lessonId);
+    });
+    a.src = src; a.load();
+    // if the file neither loads nor errors quickly, fall through to speech
+    setTimeout(()=>{ if(!settled){ settled = true; this.speakStart(lessonId); } }, 1200);
+  },
+
+  speakStart(lessonId){
+    const text = NARRATION[lessonId] || "";
+    if(!text || !("speechSynthesis" in window)){
+      if(this.ui) this.ui.sub.textContent = "No narration available";
+      return;
+    }
+    this.mode="speech";
+    this.chunks = (text.replace(/\s+/g," ").match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text]).map(s=>s.trim()).filter(Boolean);
+    this.idx = 0; this.state="playing"; this.errs = 0; this.spoke = 0;
+    this.speakFrom(0);
+    this.paint();
+  },
+
+  speakFrom(i){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const go = (n)=>{
+      if(n >= this.chunks.length){
+        this.state="idle"; this.idx=0; this.paint();
+        // every line failed → this browser can't actually speak
+        if(this.spoke===0 && this.errs>0 && this.ui){
+          this.ui.sub.textContent = "Narration not supported on this browser";
+        }
+        return;
+      }
+      this.idx = n; this.paint();
+      const u = new SpeechSynthesisUtterance(this.chunks[n]);
+      const v = this.pickVoice(); if(v) u.voice = v;
+      u.rate = 0.94; u.pitch = 1;
+      // a short gap between sentences reads far less robotic than one long block
+      u.onend   = ()=>{ this.spoke++; if(this.state==="playing") setTimeout(()=>{ if(this.state==="playing") go(n+1); }, 220); };
+      u.onerror = ()=>{ this.errs++;  if(this.state==="playing") go(n+1); };
+      speechSynthesis.speak(u);
+    };
+    go(i);
+  }
+};
+if("speechSynthesis" in window){
+  speechSynthesis.onvoiceschanged = ()=>{ Narrator.voices = speechSynthesis.getVoices()||[]; };
+  try{ Narrator.voices = speechSynthesis.getVoices()||[]; }catch(e){}
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
+const KEY = "floorschool.v1";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ done = {}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(done)); }catch(e){} }
+function mark(id){ done[id] = true; save(); }
+
+let view = { screen:"home" };
+const app = document.getElementById("app");
+const backBtn = document.getElementById("backBtn");
+
+function esc(s){ return String(s).replace(/[&<>]/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c])); }
+
+function w1done(){ return WEEK1.lessons.filter(l=>done[WEEK1.id+l.id]).length; }
+function w1total(){ return WEEK1.lessons.length + 1; }
+function w1complete(){ return w1done() + (done[WEEK1.id+"quiz"]?1:0); }
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+
+function render(){
+  Narrator.bind(null);
+  Narrator.stop();
+  backBtn.classList.toggle("hidden", view.screen === "home");
+  window.scrollTo(0,0);
+  if(view.screen === "home")   return renderHome();
+  if(view.screen === "week")   return renderWeek();
+  if(view.screen === "lesson") return renderLesson();
+  if(view.screen === "quiz")   return renderQuiz();
+  if(view.screen === "done")   return renderDone();
+}
+
+function renderHome(){
+  const c = w1complete(), t = w1total();
+  const pct = Math.round(c/t*100);
+  app.innerHTML = `
+    <div class="prog-card">
+      <div class="prog-top">
+        <div class="prog-pct">${pct}%</div>
+        <div class="prog-lab">${c} of ${t} done<br>Week One</div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>
+
+    <div class="section">
+      <h2>Training</h2>
+      ${WEEKS.map(w=>{
+        if(w.locked) return `
+          <div class="week locked">
+            <div class="week-n">${w.id.slice(1)}</div>
+            <div class="week-main"><div class="week-t">${esc(w.title)}</div>
+            <div class="week-s">${esc(w.sub)}</div></div>
+            <div class="chip">Soon</div>
+          </div>`;
+        const allDone = c === t;
+        return `
+          <button class="week live" data-week="${w.id}">
+            <div class="week-n">1</div>
+            <div class="week-main"><div class="week-t">${esc(w.title)}</div>
+            <div class="week-s">${esc(w.sub)}</div></div>
+            <div class="chip ${allDone?"done":"go"}">${allDone?"Done":"Start"}</div>
+          </button>`;
+      }).join("")}
+    </div>
+
+    <footer class="foot">Grocery · Harris Farm<br>Training sheet in app form. Ask if anything here doesn't match the floor.</footer>
+  `;
+  app.querySelectorAll("[data-week]").forEach(b=>{
+    b.onclick = ()=>{ view = { screen:"week" }; render(); };
+  });
+}
+
+function renderWeek(){
+  const w = WEEK1;
+  const quizDone = !!done[w.id+"quiz"];
+  app.innerHTML = `
+    <div class="lesson-head">
+      <div class="eyebrow">Week One</div>
+      <h1 class="title">${esc(w.title.replace("Week One — ",""))}</h1>
+      <p class="lead">${esc(w.sub)}. Six short lessons and a quick check at the end.</p>
+    </div>
+    <div class="section">
+      <h2>Lessons</h2>
+      ${w.lessons.map((l,i)=>`
+        <button class="lrow" data-lesson="${i}">
+          <div class="tick ${done[w.id+l.id]?"on":""}">${done[w.id+l.id]?"✓":""}</div>
+          <div class="lrow-main">
+            <div class="lrow-t">${esc(l.nav)}</div>
+            <div class="lrow-s">${esc(l.navSub)}</div>
+          </div>
+          <div class="arrow">›</div>
+        </button>`).join("")}
+      <button class="lrow" data-quiz="1">
+        <div class="tick ${quizDone?"on":""}">${quizDone?"✓":""}</div>
+        <div class="lrow-main">
+          <div class="lrow-t">Quick check</div>
+          <div class="lrow-s">Six questions</div>
+        </div>
+        <div class="arrow">›</div>
+      </button>
+    </div>
+  `;
+  app.querySelectorAll("[data-lesson]").forEach(b=>{
+    b.onclick = ()=>{ view = { screen:"lesson", i:+b.dataset.lesson }; render(); };
+  });
+  app.querySelector("[data-quiz]").onclick = ()=>{
+    view = { screen:"quiz", qi:0, score:0, answered:false }; render();
+  };
+}
+
+function renderLesson(){
+  const w = WEEK1, l = w.lessons[view.i];
+  const last = view.i === w.lessons.length - 1;
+  app.innerHTML = `
+    <div class="lesson-head">
+      <div class="eyebrow ${l.tone==="amber"?"amber":l.tone==="steel"?"steel":""}">${esc(l.eyebrow)}</div>
+      <h1 class="title">${esc(l.title)}</h1>
+      <p class="lead">${esc(l.lead)}</p>
+    </div>
+
+    ${NARRATION[l.id] ? `
+      <div class="player" id="player">
+        <button class="play" id="plBtn" aria-label="Play narration">▶</button>
+        <div class="pl-main">
+          <div class="pl-t">Listen to this lesson</div>
+          <div class="pl-s" id="plSub">Read aloud on this device</div>
+          <div class="pl-bar"><div class="pl-fill" id="plFill"></div></div>
+        </div>
+        <div class="pl-btns">
+          <button class="pl-x" id="plStop">Stop</button>
+          <button class="pl-x" id="plVoice">Voice</button>
+        </div>
+      </div>
+      <div class="vpanel hidden" id="vpanel">
+        <label>Narration voice</label>
+        <select id="vsel"></select>
+        <div class="vrow">
+          <button id="vtest">Hear it</button>
+          <button id="vauto">Use best</button>
+        </div>
+        <div class="vhint" id="vhint"></div>
+      </div>` : ""}
+
+    ${l.media ? `
+      <div class="media">
+        <img src="${l.media}" alt="${esc(l.title)}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="ph" style="display:none">
+          <b>Clip not found</b>
+          <span>${esc(l.media)}</span>
+        </div>
+      </div>
+      ${l.mediaCap?`<div class="cap">${esc(l.mediaCap)}</div>`:""}
+    ` : ""}
+
+    ${l.svg ? `<div class="svgbox">${l.svg}</div>` : ""}
+    ${l.svg2 ? `<div class="svgbox">${l.svg2}</div>` : ""}
+
+    <div class="points">
+      ${l.points.map((p,i)=>`
+        <div class="point">
+          <div class="n">${i+1}</div>
+          <div class="bd"><b>${esc(p[0])}</b><p>${esc(p[1])}</p></div>
+        </div>`).join("")}
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="next">${last?"Finish lessons":"Got it — next"}</button>
+      <button class="btn btn-ghost" id="toWeek">Back to Week One</button>
+    </div>
+  `;
+  if(NARRATION[l.id]){
+    Narrator.bind({
+      root: document.getElementById("player"),
+      btn:  document.getElementById("plBtn"),
+      sub:  document.getElementById("plSub"),
+      fill: document.getElementById("plFill")
+    });
+    Narrator.paint();
+    document.getElementById("plBtn").onclick  = ()=>Narrator.toggle(l.id);
+    document.getElementById("plStop").onclick = ()=>Narrator.stop();
+
+    const panel = document.getElementById("vpanel");
+    const sel   = document.getElementById("vsel");
+    const hint  = document.getElementById("vhint");
+
+    const fillVoices = ()=>{
+      const all = Narrator.list().slice().sort((a,b)=>Narrator.score(b)-Narrator.score(a));
+      const cur = Narrator.pickVoice();
+      if(!all.length){
+        sel.innerHTML = `<option>No voices found</option>`;
+        hint.innerHTML = `This browser isn't exposing any voices. Try Safari or Chrome.`;
+        return;
+      }
+      sel.innerHTML = all.map(v=>{
+        const good = /premium|neural|enhanced|siri|google/i.test(v.name);
+        return `<option value="${esc(v.name)}"${cur&&cur.name===v.name?" selected":""}>`
+             + `${esc(v.name)} · ${esc(v.lang)}${good?" ★":""}</option>`;
+      }).join("");
+      const best = all[0];
+      const hasGood = /premium|neural|enhanced|siri|google/i.test(best.name);
+      hint.innerHTML = hasGood
+        ? `Using <b>${esc(best.name)}</b>. Starred voices are the higher-quality ones on this device.`
+        : `Only basic voices are installed here, which is why it sounds robotic.<br><br>`
+        + `<b>On iPhone:</b> Settings → Accessibility → Spoken Content → Voices → English → `
+        + `pick a voice and download the <b>Premium</b> (or Enhanced) version. `
+        + `It'll appear in this list straight after, and sounds dramatically better.`;
+    };
+    fillVoices();
+    if(speechSynthesis.getVoices().length === 0){ setTimeout(fillVoices, 700); }
+
+    document.getElementById("plVoice").onclick = ()=>{
+      panel.classList.toggle("hidden");
+      if(!panel.classList.contains("hidden")) fillVoices();
+    };
+    sel.onchange   = ()=>{ Narrator.setVoice(sel.value); Narrator.stop(); Narrator.sample(sel.value); };
+    document.getElementById("vtest").onclick = ()=>{ Narrator.stop(); Narrator.sample(sel.value); };
+    document.getElementById("vauto").onclick = ()=>{ Narrator.setVoice(null); Narrator.stop(); fillVoices(); };
+  }
+
+  document.getElementById("next").onclick = ()=>{
+    mark(w.id + l.id);
+    if(last){ view = { screen:"week" }; }
+    else { view = { screen:"lesson", i:view.i+1 }; }
+    render();
+  };
+  document.getElementById("toWeek").onclick = ()=>{ view={screen:"week"}; render(); };
+}
+
+function renderQuiz(){
+  const w = WEEK1, q = w.quiz[view.qi];
+  app.innerHTML = `
+    <div class="lesson-head">
+      <div class="eyebrow">Quick check</div>
+    </div>
+    <div class="qcount">Question ${view.qi+1} of ${w.quiz.length}</div>
+    <div class="q">
+      <h3>${esc(q.q)}</h3>
+      ${q.a.map((a,i)=>`<button class="opt" data-opt="${i}">${esc(a)}</button>`).join("")}
+    </div>
+    <div class="qfeed" id="feed"></div>
+    <div class="actions"><button class="btn btn-primary hidden" id="qnext">Next</button></div>
+  `;
+  app.querySelectorAll("[data-opt]").forEach(b=>{
+    b.onclick = ()=>{
+      if(view.answered) return;
+      view.answered = true;
+      const pick = +b.dataset.opt;
+      const right = pick === q.correct;
+      if(right) view.score++;
+      b.classList.add(right?"right":"wrong");
+      if(!right){
+        app.querySelector(`[data-opt="${q.correct}"]`).classList.add("right");
+      }
+      document.getElementById("feed").textContent = q.why;
+      const n = document.getElementById("qnext");
+      n.classList.remove("hidden");
+      n.textContent = (view.qi === w.quiz.length-1) ? "See result" : "Next question";
+      n.onclick = ()=>{
+        if(view.qi === w.quiz.length-1){
+          mark(w.id+"quiz");
+          view = { screen:"done", score:view.score };
+        } else {
+          view = { screen:"quiz", qi:view.qi+1, score:view.score, answered:false };
+        }
+        render();
+      };
+    };
+  });
+}
+
+function renderDone(){
+  const total = WEEK1.quiz.length;
+  const s = view.score;
+  const good = s >= total - 1;
+  app.innerHTML = `
+    <div class="done-wrap">
+      <div class="done-ico">${good?"✅":"📋"}</div>
+      <h2>${good?"Week One done":"Worth another look"}</h2>
+      <div class="score">${s} / ${total}</div>
+      <p>${good
+        ? "That's the whole basic loop — pallet, trolley, shelf, code, store room. The rest is just reps."
+        : "Have another run through the lessons, then try the check again. Nothing here is meant to be memorised cold on day one."}</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="again">Back to Week One</button>
+      <button class="btn btn-ghost" id="home">Home</button>
+    </div>
+  `;
+  document.getElementById("again").onclick = ()=>{ view={screen:"week"}; render(); };
+  document.getElementById("home").onclick = ()=>{ view={screen:"home"}; render(); };
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+
+backBtn.onclick = ()=>{
+  if(view.screen === "lesson" || view.screen === "quiz") view = { screen:"week" };
+  else view = { screen:"home" };
+  render();
+};
+
+document.getElementById("resetBtn").onclick = ()=>{
+  if(confirm("Clear all progress?")){ done = {}; save(); view={screen:"home"}; render(); }
+};
+
+render();
+
+/* offline support — only over http(s), not file:// */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
